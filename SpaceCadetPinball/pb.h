@@ -1,9 +1,9 @@
 #pragma once
 #include "high_score.h"
+#include "options.h"
 
 class TEdgeSegment;
 struct ray_type;
-struct GameInput;
 class TPinballTable;
 class DatFile;
 class TBall;
@@ -71,6 +71,7 @@ public:
 	static void loose_focus();
 	static void InputUp(GameInput input);
 	static void InputDown(GameInput input);
+	static void ApplyBinding(GameBindings binding, bool down);
 	static void launch_ball();
 	static void end_game();
 	static void high_scores();

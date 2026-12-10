@@ -529,6 +529,62 @@ void pb::loose_focus()
 		MainTable->Message(MessageCode::LooseFocus, time_now);
 }
 
+// Applies a game binding (flippers, plunger, table bumps) directly, whatever physical input
+// produced it. Used by InputDown/InputUp and by the web host's touch controls (bliss_input).
+void pb::ApplyBinding(GameBindings binding, bool down)
+{
+	if (game_mode != GameModes::InGame || winmain::single_step || demo_mode)
+		return;
+	if (down)
+	{
+		if (CreditsActive)
+			MissTextBox->Clear(true);
+		CreditsActive = false;
+		IdleTimerMs = 0;
+	}
+
+	switch (binding)
+	{
+	case GameBindings::LeftFlipper:
+		MainTable->Message(down ? MessageCode::LeftFlipperInputPressed : MessageCode::LeftFlipperInputReleased, time_now);
+		break;
+	case GameBindings::RightFlipper:
+		MainTable->Message(down ? MessageCode::RightFlipperInputPressed : MessageCode::RightFlipperInputReleased, time_now);
+		break;
+	case GameBindings::Plunger:
+		MainTable->Message(down ? MessageCode::PlungerInputPressed : MessageCode::PlungerInputReleased, time_now);
+		break;
+	case GameBindings::LeftTableBump:
+		if (down)
+		{
+			if (!MainTable->TiltLockFlag)
+				nudge::nudge_right();
+		}
+		else
+			nudge::un_nudge_right(0, nullptr);
+		break;
+	case GameBindings::RightTableBump:
+		if (down)
+		{
+			if (!MainTable->TiltLockFlag)
+				nudge::nudge_left();
+		}
+		else
+			nudge::un_nudge_left(0, nullptr);
+		break;
+	case GameBindings::BottomTableBump:
+		if (down)
+		{
+			if (!MainTable->TiltLockFlag)
+				nudge::nudge_up();
+		}
+		else
+			nudge::un_nudge_up(0, nullptr);
+		break;
+	default: break;
+	}
+}
+
 void pb::InputUp(GameInput input)
 {
 	if (game_mode != GameModes::InGame || winmain::single_step || demo_mode)
@@ -536,30 +592,7 @@ void pb::InputUp(GameInput input)
 
 	const auto bindings = options::MapGameInput(input);
 	for (const auto binding : bindings)
-	{
-		switch (binding)
-		{
-		case GameBindings::LeftFlipper:
-			MainTable->Message(MessageCode::LeftFlipperInputReleased, time_now);
-			break;
-		case GameBindings::RightFlipper:
-			MainTable->Message(MessageCode::RightFlipperInputReleased, time_now);
-			break;
-		case GameBindings::Plunger:
-			MainTable->Message(MessageCode::PlungerInputReleased, time_now);
-			break;
-		case GameBindings::LeftTableBump:
-			nudge::un_nudge_right(0, nullptr);
-			break;
-		case GameBindings::RightTableBump:
-			nudge::un_nudge_left(0, nullptr);
-			break;
-		case GameBindings::BottomTableBump:
-			nudge::un_nudge_up(0, nullptr);
-			break;
-		default: break;
-		}
-	}
+		ApplyBinding(binding, false);
 }
 
 void pb::InputDown(GameInput input)
@@ -588,33 +621,7 @@ void pb::InputDown(GameInput input)
 		control::pbctrl_bdoor_controller(static_cast<char>(input.Value));
 
 	for (const auto binding : bindings)
-	{
-		switch (binding)
-		{
-		case GameBindings::LeftFlipper:
-			MainTable->Message(MessageCode::LeftFlipperInputPressed, time_now);
-			break;
-		case GameBindings::RightFlipper:
-			MainTable->Message(MessageCode::RightFlipperInputPressed, time_now);
-			break;
-		case GameBindings::Plunger:
-			MainTable->Message(MessageCode::PlungerInputPressed, time_now);
-			break;
-		case GameBindings::LeftTableBump:
-			if (!MainTable->TiltLockFlag)
-				nudge::nudge_right();
-			break;
-		case GameBindings::RightTableBump:
-			if (!MainTable->TiltLockFlag)
-				nudge::nudge_left();
-			break;
-		case GameBindings::BottomTableBump:
-			if (!MainTable->TiltLockFlag)
-				nudge::nudge_up();
-			break;
-		default: break;
-		}
-	}
+		ApplyBinding(binding, true);
 
 	if (cheat_mode && input.Type == InputTypes::Keyboard)
 	{

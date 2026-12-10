@@ -89,6 +89,9 @@ int winmain::WinMain(LPCSTR lpCmdLine)
 	// Keyboard events only while the game canvas has focus, so host page dialogs (high score
 	// name entry, controls) receive keys normally. pre.js makes the canvas focusable.
 	SDL_SetHint(SDL_HINT_EMSCRIPTEN_KEYBOARD_ELEMENT, "#canvas");
+	// Touch is driven by the host page through bliss_input(); do not let SDL turn touches into
+	// left-button clicks (which would press the left flipper wherever the player taps).
+	SDL_SetHint(SDL_HINT_TOUCH_MOUSE_EVENTS, "0");
 #endif
 	if (SDL_Init(SDL_INIT_TIMER | SDL_INIT_AUDIO | SDL_INIT_VIDEO |
 		SDL_INIT_EVENTS | SDL_INIT_JOYSTICK | SDL_INIT_GAMECONTROLLER) < 0)

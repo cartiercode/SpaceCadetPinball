@@ -227,6 +227,19 @@ EMSCRIPTEN_KEEPALIVE void bliss_new_game()
 		winmain::new_game();
 }
 
+// Touch / on-screen controls: press (down=1) or release (down=0) a game binding directly,
+// independent of the keyboard mapping. action: 0 left flipper, 1 right flipper, 2 plunger,
+// 3 nudge from the left, 4 nudge from the right, 5 nudge up (bottom bump).
+// Returns 1 if the action was accepted (game started and action valid), 0 otherwise.
+// The game ignores it unless a ball is in play (not paused, not demo), like the keys.
+EMSCRIPTEN_KEEPALIVE int bliss_input(int action, int down)
+{
+	if (!web_api::Started || action < 0 || action > 5)
+		return 0;
+	pb::ApplyBinding(static_cast<GameBindings>(action), down != 0);
+	return 1;
+}
+
 // Menu "Запуск шарика" (Launch Ball). Returns 0 when the original menu item would be disabled.
 EMSCRIPTEN_KEEPALIVE int bliss_launch_ball()
 {
