@@ -88,6 +88,7 @@ right away.
 | Function | Signature | Notes |
 |---|---|---|
 | `bliss_new_game` | `void()` | F2 |
+| `bliss_input` | `int(int action, int down)` | Touch / on-screen controls: press (down=1) or release (down=0) a binding directly, independent of key mappings. action: 0 left flipper, 1 right flipper, 2 plunger, 3 nudge from left, 4 nudge from right, 5 nudge up. Ignored unless a ball is in play (not paused, not demo). Returns 1 if accepted. The build also sets `SDL_HINT_TOUCH_MOUSE_EVENTS=0`, so touches no longer act as left-button clicks. |
 | `bliss_launch_ball` | `int()` | Menu "Запуск шарика"; 0 when the original item is disabled (`launchBallEnabled`) |
 | `bliss_demo_toggle` | `int()` | Menu "Демонстрация"; returns 1 if demo mode is active afterwards (`demoActive`) |
 | `bliss_toggle_pause` | `int()` | F3; returns 1 when paused afterwards |
